@@ -57,3 +57,33 @@ Unless the user specifies otherwise, create a clean asset folder containing:
 - `README.md` — asset notes, scale, materials, and known limitations
 
 See [the skill](.claude/skills/game-asset-modeling/SKILL.md) for the full workflow.
+
+
+## Codex and local API models
+
+The skill is editor/agent agnostic: it can be used by Codex and other coding agents that load skill folders. It does not depend on Claude Code or a specific model provider. When using a smaller model through a local API gateway such as FreeLLMAPI, follow the short-step workflow in the skill instead of asking the model to generate a complete asset in one pass.
+
+For Codex, copy the skill folder into your user-level skills directory:
+
+```bash
+mkdir -p ~/.codex/skills
+cp -r .claude/skills/game-asset-modeling ~/.codex/skills/
+```
+
+Then start a new Codex session and ask it to use the game-asset-modeling skill.
+
+## Download reference models and Blender examples
+
+From the repository root:
+
+```bash
+python3 scripts/fetch_reference_assets.py
+```
+
+This downloads a CC0 primitive Asset Browser library and selected CC BY 4.0 editable examples and preview images from Lowpoly Vault. For the larger optional Blender Asset Browser library:
+
+```bash
+python3 scripts/fetch_reference_assets.py --include-blenderassets
+```
+
+See [ASSET-LIBRARY.md](references/ASSET-LIBRARY.md) and [THIRD-PARTY-NOTICES.md](references/THIRD-PARTY-NOTICES.md) for sources, licenses, and attribution requirements. Third-party assets are kept separate from user projects and are not automatically inserted into a scene.
