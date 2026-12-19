@@ -159,24 +159,14 @@ If no bridge is available:
 
 A successful result is not merely a mesh that exists. It should be recognizable, intentionally proportioned, cleanly organized, appropriately optimized for its intended use, visually reviewed against the reference, and exported in a format Godot can import.
 
-
 ## Codex and smaller local-LLM mode
 
 This workflow is designed to work with Codex and models served through local API gateways such as FreeLLMAPI. A smaller model should not be asked to invent a complete asset in one giant script.
 
 - Work in short stages: inspect → blockout → primary forms → details → materials → review → export.
 - Inspect the active Blender MCP tool list first. Community MCP servers expose different tool names; never guess them.
-- Use small, deterministic scripts and existing helper functions. Modify parameters in a working example before inventing a new geometry algorithm.
+- Build the requested asset's geometry specifically for that design; do not treat unrelated sample assets or premade models as templates to copy.
 - Keep scripts focused and short. After each script, inspect the scene and verify expected object names, counts, and dimensions.
 - If a step fails, read the traceback and repair only that step. Do not clear the scene and restart.
 - Keep a checklist and mark a stage complete only after verifying it.
 - Never claim visual review unless an actual screenshot or render was returned and examined.
-- Before modelling an unfamiliar asset, inspect `references/ASSET-LIBRARY.md` and the downloaded examples under `assets/reference_models/`.
-
-## Reference asset library
-
-Read `references/ASSET-LIBRARY.md` before sourcing external models. Run `python3 scripts/fetch_reference_assets.py` to download the small starter library.
-
-Use third-party assets to study topology, proportions, modifiers, materials, object organization, and construction methods. Append or link a component only when it is a useful starting point and the user wants that workflow. Do not silently substitute a sample model for the user's design.
-
-Keep each asset's attribution and license beside it. A repository-wide license may not cover third-party files. Never present downloaded assets as original work or remove attribution notices.
