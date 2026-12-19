@@ -19,7 +19,7 @@ import urllib.request
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-DEST = ROOT / "assets" / "reference_models"
+DEST = ROOT / ".claude" / "skills" / "game-asset-modeling" / "assets" / "reference_models"
 USER_AGENT = "Game-asset-modeling-reference-library/1.0"
 
 LOWPOLY_FILES = [
