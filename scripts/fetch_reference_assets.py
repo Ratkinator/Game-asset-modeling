@@ -68,7 +68,7 @@ def safe_extract_zip(data: bytes, destination: pathlib.Path, strip_prefix: str =
     destination.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         for member in archive.infolist():
-            name = member.filename.replace("\\\\", "/")
+            name = member.filename.replace("\\", "/")
             parts = pathlib.PurePosixPath(name).parts
             if name.startswith("/") or ".." in parts:
                 continue
@@ -91,10 +91,10 @@ def download_repo_archive(repo: str, destination: pathlib.Path, force: bool) -> 
     if marker.exists() and not force:
         print("SKIP existing library:", destination.relative_to(ROOT))
         return
-    url = "https://codeload.github.com/" + repo + "/zip/refs/heads/main"
+    url = "https://codeload.github.com/" + repo + "/zip/refs/heads/master"
     print("Downloading", repo, "...")
     archive = fetch(url)
-    prefix = repo.split("/")[-1] + "-main/"
+    prefix = repo.split("/")[-1] + "-master/"
     if force and destination.exists():
         shutil.rmtree(destination)
     safe_extract_zip(archive, destination, strip_prefix=prefix)
