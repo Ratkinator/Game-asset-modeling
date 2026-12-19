@@ -71,6 +71,29 @@ For environment assets:
 - Consider modular dimensions, consistent pivots, collision needs, and repeatability.
 - Avoid excessive geometry for details that can be represented by materials or textures.
 
+### 4. Style and geometry standards
+
+- Interpret style labels accurately. **Low-poly describes a deliberate visual style, not permission to make the model crude, unfinished, or extremely primitive.**
+- A low-poly asset can still have a strong silhouette, carefully designed proportions, intentional facets, clean transitions, and distinctive details.
+- Match the requested level of stylization and detail. Do not default every asset to a handful of cubes, spheres, cones, or flat-shaded primitives.
+- Use primitives as starting volumes when useful, then edit, combine, reshape, or replace them so the result reads as one intentionally designed asset.
+- Avoid loosely assembled overlapping primitives unless that construction is genuinely part of the design.
+- Give important forms enough geometry to achieve their intended curvature and silhouette. Do not add subdivisions automatically; use only what improves the result.
+- Avoid arbitrary bevels, random surface noise, excessive tiny details, and decorative geometry that does not support the design.
+- Keep topology, shading, normals, and transitions clean. Watch for visible intersections, accidental holes, stretched faces, z-fighting, and shading artifacts.
+- Use materials and colour blocking deliberately. Do not rely on lighting tricks to hide weak geometry.
+- Judge the model at its intended in-game viewing distance as well as close up. Details that disappear in-game should not consume unnecessary geometry.
+
+### 5. Build from scratch; no premade asset shortcuts
+
+- Create the requested asset's geometry specifically for the user's brief and design.
+- Do not download, import, copy, or reuse premade models, asset-pack meshes, sample assets, or unrelated example projects as the basis of the requested model.
+- Do not search for a ready-made version of the requested asset and present it as a Blender-made result.
+- Do not use a reference-asset library or sample-model collection as a required modelling step.
+- The user's supplied reference images are allowed and should guide the design. They are visual references, not geometry to copy from an existing mesh.
+- Built-in Blender primitives, modifiers, procedural nodes, and geometry created by the modelling script are allowed. They must be shaped and assembled intentionally for the specific asset.
+- If the user explicitly asks to use an existing model or asset, follow that request and clearly identify what was reused.
+
 ### 4. Capture a review set
 
 After the first pass, produce real screenshots or renders from Blender. Use a neutral, readable material/lighting setup for shape review, plus a material preview when colour and surface appearance matter.
@@ -158,6 +181,23 @@ If no bridge is available:
 ## Quality bar
 
 A successful result is not merely a mesh that exists. It should be recognizable, intentionally proportioned, cleanly organized, appropriately optimized for its intended use, visually reviewed against the reference, and exported in a format Godot can import.
+
+## Quality bar: do not finish until it looks intentional
+
+A successful result is not merely a mesh that exists or a script that ran without errors. Before calling the asset finished, inspect the actual model and ask:
+
+- Is the silhouette immediately recognizable as the requested subject?
+- Do the proportions and major forms look deliberate rather than arbitrary?
+- Does the geometry feel designed, not like unrelated primitives piled together?
+- Are important transitions, intersections, normals, and shading clean?
+- Are distinctive features present and readable from the intended camera distance?
+- Does the model match the requested style without looking crude or unfinished?
+- Does it hold up from front, side, rear, and three-quarter views where relevant?
+- Is it reasonably optimized for its intended game use?
+
+If any major answer is no, keep improving the model. Do not declare success just because Blender created the objects. Fix the highest-impact problems first. If you cannot inspect a real screenshot or render, state that visual quality has not yet been verified.
+
+**Low-poly style is not low effort.** Aim for deliberate shapes, strong silhouettes, clean geometry, and purposeful detail while keeping the asset efficient.
 
 ## Codex and smaller local-LLM mode
 
