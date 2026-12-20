@@ -1,212 +1,42 @@
 ---
 name: game-asset-modeling
-description: Create, refine, and review general-purpose 3D game assets in Blender from text briefs or uploaded reference images, compare Blender screenshots against references, and export clean assets for Godot. Use for creatures, characters, props, buildings, and environment assets. Not Roblox-specific.
+description: Build original, editable 3D game assets from text or reference images in Blender 4.1 via MCP. Use for multipart props, creatures, vegetation, architecture, reference matching, mesh review, Roblox FBX and Godot GLB export.
 ---
 
-# Game Asset Modeling
+# Game asset modeling
 
-Create production-minded 3D assets in Blender, using the user's reference images as visual targets and Godot as the default game-engine destination.
+Do the visual analysis and design in the agent. Write bespoke Blender Python for each brief and execute it through the connected Blender bridge. No local inference, downloaded meshes, model libraries or image-to-3D services. Keep the workflow compatible with Blender 4.1 and low-memory PCs.
 
-## Core rules
+## Establish the target
 
-- Work from the user's actual uploaded reference image(s). Do not silently substitute a different design.
-- Treat the reference as the visual source of truth for visible features. If a feature is hidden or ambiguous, ask or make a clearly stated conservative assumption.
-- Do not claim a model matches the reference until you have inspected actual Blender screenshots or renders of the model.
-- Prefer deliberate, editable Blender geometry and materials over opaque one-shot generation.
-- Do not require Hunyuan3D, another local image-to-3D model, or a powerful GPU. The normal workflow is Blender modelling controlled by Claude.
-- Use the available Blender MCP/bridge if connected. If it is not connected, explain that limitation and generate a self-contained Blender Python script for the user to run; do not pretend commands were executed.
-- Never overwrite the user's existing project, scene, or export without checking first. Save working files to a dedicated asset folder unless asked otherwise.
-- Keep the process efficient on modest hardware: use simple geometry first, modest subdivision, Eevee for previews, limited texture sizes, and avoid expensive simulations unless needed.
-- Ask a concise clarification only when a missing choice materially changes the model. Otherwise state assumptions and proceed.
+- Inspect the active scene, mode, selection, units and existing collections before editing. Start a uniquely named asset collection. Preserve unrelated work, cameras, lighting and files. Track created objects explicitly across passes.
+- Read every supplied view. Record width/height, major landmarks as fractions of height, negative spaces, palette and distinctive contours. Infer hidden surfaces conservatively. With text alone choose a coherent original design. Follow the requested style. Default to restrained stylized forms with natural proportions.
+- Plan a part list, scale, facing direction and pivots. Use the user's target engine and budget. If unspecified use one Blender unit per meter and GLB for game export. Keep independently recolorable, movable or replaceable components separate. One file can contain many named objects.
 
-## Supported asset types
+## Build in passes
 
-Creatures, characters, props, tools, furniture, vehicles, buildings, rocks, plants, modular environment pieces, and stylized or realistic game assets.
+1. Block out the largest masses. Compare the silhouette at thumbnail size in front, side and three-quarter views. Fix proportions before detail.
+2. Shape actual cross sections using custom vertex rings, inset faces, deliberate edge loops and local bevels. Primitives are temporary scaffolding. Spend triangles on outline changes and important transitions. Avoid uniform bevels, stacks of spheres, straight tube limbs and unmodified boxes.
+3. For plants, vary taper, lean, branch forks and canopy gaps. For creatures, define joints, cheek and muzzle planes, eyelids and weight-bearing contact. For buildings, model roof thickness, reveals, supports and believable joins. Use the brief to decide which details matter.
+4. Add named materials with distinct value groups. Keep viewport diffuse and Principled base colors consistent. Use small textures only where useful. Reuse shared meshes for repeated details when appropriate. For variants use deterministic seeds and vary structural features before color.
+5. On limited hardware prefer solid material-color viewport captures. Avoid heavy remesh, high subdivision, simulations and large renders. Batch Python by pass and inspect results between passes.
 
-## Workflow
+## Included Python tools
 
-### 1. Inspect the brief and references
+Read scripts/asset.py relative to this skill. Load with runpy.run_path using its resolved absolute path in Blender, or send the source through MCP if paths differ. No pip dependencies. Example for a curved section, with c and mat already created:
 
-When the user uploads one or more images:
+    api = runpy.run_path(helper_path)
+    stem = api["loft"](c, "Stem", [(0,0,0,.24,.21), (.08,0,.8,.16,.14),
+        (.05,.12,1.4,.07,.06)], mat, sides=10)
+    print(api["audit"]([stem]))
 
-1. Inspect every image before modelling.
-2. Identify the subject, overall silhouette, major volumes, proportions, pose, orientation, colour blocks, material appearance, and distinctive details.
-3. Separate directly visible facts from uncertain interpretations.
-4. If multiple views are supplied, reconcile them into one consistent design. Do not treat different views as different designs.
-5. Note the intended style (for example low-poly, stylized, hand-painted, or realistic). If not stated, infer cautiously from the reference and tell the user.
-6. Establish intended use: static prop, animated creature/character, modular environment asset, or another use.
-7. Make a short modelling plan ordered from primary forms to secondary details.
+Loft uses world-space centers and two radii along transported cross-section axes. Use gentle bends and check for self-intersection. Build custom topology for shapes that need it. Place origins deliberately after construction. Audit counts evaluated triangles and flags potential defects. Inspect open edges in context, since a leaf card may intentionally be open.
 
-Do not infer unseen geometry as fact. For a single image, use a reasonable design for hidden surfaces and label those assumptions.
+## Review and deliver
 
-### 2. Prepare Blender
-
-- Check Blender version, current scene, active collection, and whether a Blender bridge is actually available.
-- Create a dedicated collection for the asset.
-- Use clear object names and sensible origins.
-- Set units and scale intentionally. For Godot, use a consistent convention and document the asset's approximate dimensions.
-- Save an initial working `.blend` file before major edits.
-- Keep the reference image available in the workspace or as an image plane when practical, without accidentally including it in exports.
-
-### 3. Build the model
-
-Build in this order:
-
-1. Primary silhouette and large masses.
-2. Correct proportions and major transitions.
-3. Secondary forms and distinctive features.
-4. Small details that are visible at the intended in-game distance.
-5. Materials and textures.
-6. Cleanup, pivots, and export preparation.
-
-Use appropriate modelling methods: mesh editing, curves, bevels, modifiers, sculpting, or procedural geometry. Keep topology appropriate to the asset and intended use. Do not add detail that harms the silhouette or makes the asset unnecessarily expensive.
-
-For characters and creatures:
-- Keep major body parts logically organized.
-- Consider deformation needs before applying modifiers.
-- Keep joints and likely deformation areas clean if animation is requested.
-- Do not rig unless requested or clearly required.
-
-For environment assets:
-- Consider modular dimensions, consistent pivots, collision needs, and repeatability.
-- Avoid excessive geometry for details that can be represented by materials or textures.
-
-### 4. Style and geometry standards
-
-- Interpret style labels accurately. **Low-poly describes a deliberate visual style, not permission to make the model crude, unfinished, or extremely primitive.**
-- A low-poly asset can still have a strong silhouette, carefully designed proportions, intentional facets, clean transitions, and distinctive details.
-- Match the requested level of stylization and detail. Do not default every asset to a handful of cubes, spheres, cones, or flat-shaded primitives.
-- Use primitives as starting volumes when useful, then edit, combine, reshape, or replace them so the result reads as one intentionally designed asset.
-- Avoid loosely assembled overlapping primitives unless that construction is genuinely part of the design.
-- Give important forms enough geometry to achieve their intended curvature and silhouette. Do not add subdivisions automatically; use only what improves the result.
-- Avoid arbitrary bevels, random surface noise, excessive tiny details, and decorative geometry that does not support the design.
-- Keep topology, shading, normals, and transitions clean. Watch for visible intersections, accidental holes, stretched faces, z-fighting, and shading artifacts.
-- Use materials and colour blocking deliberately. Do not rely on lighting tricks to hide weak geometry.
-- Judge the model at its intended in-game viewing distance as well as close up. Details that disappear in-game should not consume unnecessary geometry.
-
-### 5. Build from scratch; no premade asset shortcuts
-
-- Create the requested asset's geometry specifically for the user's brief and design.
-- Do not download, import, copy, or reuse premade models, asset-pack meshes, sample assets, or unrelated example projects as the basis of the requested model.
-- Do not search for a ready-made version of the requested asset and present it as a Blender-made result.
-- Do not use a reference-asset library or sample-model collection as a required modelling step.
-- The user's supplied reference images are allowed and should guide the design. They are visual references, not geometry to copy from an existing mesh.
-- Built-in Blender primitives, modifiers, procedural nodes, and geometry created by the modelling script are allowed. They must be shaped and assembled intentionally for the specific asset.
-- If the user explicitly asks to use an existing model or asset, follow that request and clearly identify what was reused.
-
-### 4. Capture a review set
-
-After the first pass, produce real screenshots or renders from Blender. Use a neutral, readable material/lighting setup for shape review, plus a material preview when colour and surface appearance matter.
-
-Use consistent views and framing:
-- Front or closest matching reference view.
-- Three-quarter view.
-- Side view.
-- Rear view when useful or when the reference provides it.
-- Close-ups of distinctive details.
-
-Keep camera distance, focal length, lighting, and object scale consistent between review rounds. Save review images under `renders/review/` when file access is available.
-
-If the reference is a single perspective image, make at least one comparison from a similar angle. Orthographic views are useful for checking proportions but should not replace a perspective match when perspective is important.
-
-### 5. Compare against the reference
-
-Read `references/REFERENCE-REVIEW.md` before doing a detailed review.
-
-Compare the actual model screenshots with the original reference. Evaluate:
-
-- Overall silhouette and recognizability.
-- Relative proportions and spacing.
-- Major volume placement.
-- Pose and orientation.
-- Distinctive shapes and details.
-- Colour distribution and material appearance.
-- Visible surface features.
-- Whether details are appropriately scaled for the intended game camera.
-
-Write a concise difference list. Rank mismatches by visual impact:
-- **High:** silhouette, proportions, pose, or major missing forms.
-- **Medium:** secondary shapes, placement, or important colour blocks.
-- **Low:** small details, subtle material differences, or polish.
-
-Do not waste time polishing low-impact details while high-impact mismatches remain.
-
-### 6. Iterate
-
-For each correction pass:
-
-1. Pick the most important few mismatches.
-2. Modify the Blender scene to address those mismatches.
-3. Capture the same review views again.
-4. Compare the new screenshots with the same reference.
-5. Record what improved and what remains.
-
-Avoid random changes. Each edit should address an identified mismatch. Keep a short review log so the user can see what changed between passes.
-
-Stop when the user approves, the visible target is closely matched, or further changes have diminishing returns. Explain any remaining differences honestly.
-
-### 7. Prepare and export for Godot
-
-Read `references/GODOT-EXPORT.md`.
-
-- Keep the editable `.blend` source.
-- Prefer GLB/glTF for portable Godot asset delivery unless the user requests another format.
-- Apply or preserve transforms deliberately; ensure the model's orientation and scale are correct.
-- Use meaningful object and material names.
-- Check normals, missing textures, unapplied modifiers, unwanted cameras/lights, and hidden helper objects.
-- Export only intended asset collections/objects.
-- Include collision meshes only when requested or clearly needed, and name them consistently.
-- Import the GLB into Godot when the project is accessible, then inspect the imported scene for scale, materials, orientation, and object hierarchy.
-- Never claim the Godot import was verified unless it was actually opened or checked.
-
-### 8. Deliver
-
-Provide:
-- The editable Blender file.
-- The Godot-ready export.
-- Review screenshots.
-- A short summary of the model, dimensions/scale, materials, and any assumptions.
-- A short list of known limitations or remaining reference differences.
-
-## Blender bridge and fallback behavior
-
-Tool names and APIs differ between Blender MCP implementations. First inspect the connected tools and their instructions. Use only operations actually exposed by the active bridge; do not invent tool names or assume a specific MCP protocol.
-
-If no bridge is available:
-- Create a complete Blender Python script that builds or modifies the scene.
-- Make the script safe to rerun where practical.
-- Tell the user exactly how to run it in Blender.
-- If the user can provide a screenshot after running it, continue the reference-review loop from that screenshot.
-
-## Quality bar
-
-A successful result is not merely a mesh that exists. It should be recognizable, intentionally proportioned, cleanly organized, appropriately optimized for its intended use, visually reviewed against the reference, and exported in a format Godot can import.
-
-## Quality bar: do not finish until it looks intentional
-
-A successful result is not merely a mesh that exists or a script that ran without errors. Before calling the asset finished, inspect the actual model and ask:
-
-- Is the silhouette immediately recognizable as the requested subject?
-- Do the proportions and major forms look deliberate rather than arbitrary?
-- Does the geometry feel designed, not like unrelated primitives piled together?
-- Are important transitions, intersections, normals, and shading clean?
-- Are distinctive features present and readable from the intended camera distance?
-- Does the model match the requested style without looking crude or unfinished?
-- Does it hold up from front, side, rear, and three-quarter views where relevant?
-- Is it reasonably optimized for its intended game use?
-
-If any major answer is no, keep improving the model. Do not declare success just because Blender created the objects. Fix the highest-impact problems first. If you cannot inspect a real screenshot or render, state that visual quality has not yet been verified.
-
-**Low-poly style is not low effort.** Aim for deliberate shapes, strong silhouettes, clean geometry, and purposeful detail while keeping the asset efficient.
-
-## Codex and smaller local-LLM mode
-
-This workflow is designed to work with Codex and models served through local API gateways such as FreeLLMAPI. A smaller model should not be asked to invent a complete asset in one giant script.
-
-- Work in short stages: inspect → blockout → primary forms → details → materials → review → export.
-- Inspect the active Blender MCP tool list first. Community MCP servers expose different tool names; never guess them.
-- Build the requested asset's geometry specifically for that design; do not treat unrelated sample assets or premade models as templates to copy.
-- Keep scripts focused and short. After each script, inspect the scene and verify expected object names, counts, and dimensions.
-- If a step fails, read the traceback and repair only that step. Do not clear the scene and restart.
-- Keep a checklist and mark a stage complete only after verifying it.
-- Never claim visual review unless an actual screenshot or render was returned and examined.
+- Inspect actual screenshots or renders from multiple angles. Compare landmarks, silhouette, thickness, ground contact, seams and color against the brief. Correct visible issues and capture again. Report any missing views honestly.
+- Audit all intended meshes. Resolve degenerate geometry, unexpected boundaries, inverted normals, loose vertices, accidental duplicates and excessive triangle counts. Check pivots and dimensions. Preserve editable originals when applying modifiers or transforms.
+- Save an editable Blender copy in a new asset folder when requested. For static models call api["export"](parts, absolute_path) with an existing parent directory and a fresh filename. Include intended parents and children explicitly. Exclude preview props. Use a separate animation-aware export for animated assets.
+- Roblox uses FBX here. Keep parts named by function and color region. When Studio work is requested, list connected studios first, identify the intended place, inspect available import tools and use supported import paths. Verify scale against an avatar, pivot, material assignment, collision and part count after import. If manual import is necessary, give the FBX path and Studio import steps. Never claim placement from an export alone.
+- Godot uses GLB. Keep meaningful node names and a consistent root. Check orientation, scale and materials in the imported scene when accessible. Keep collision geometry separate from visuals.
+- Report output paths, mesh and triangle totals, review evidence and any unverified engine steps. If MCP is offline use an available background Blender process with a clean scene or provide a standalone runnable script. Distinguish generated code from executed work.

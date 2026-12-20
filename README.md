@@ -1,72 +1,32 @@
 # Game Asset Modeling
 
-A Claude Code skill for creating general-purpose 3D game assets in Blender, reviewing them against reference images, and preparing them for Godot.
+A Codex and Claude Code skill for designing original multipart assets with Blender 4.1. The selected model handles visual reasoning and writes Python. Blender runs geometry, previews and exports on the machine hosting the bridge. No Hunyuan3D, local AI weights or paid generation API required. The skill does not select or bundle a GPT model.
 
-This is **not Roblox-specific**. It supports creatures, characters, props, buildings, modular environment pieces, and other game-ready assets.
+## Install on Linux
 
-## What it does
-
-- Turns an uploaded reference image and a written brief into a modelling plan.
-- Builds and edits assets in Blender through an available Blender MCP/bridge connection.
-- Captures consistent review views and compares them with the supplied reference.
-- Produces a difference report and performs focused correction passes.
-- Organizes objects, materials, origins, transforms, and modifiers.
-- Exports Godot-friendly GLB/glTF assets and checks the result.
-
-## Install
-
-Copy this repository's `.claude/skills/game-asset-modeling/` folder into your project's `.claude/skills/` directory, or into your user-level Claude Code skills directory:
-
-```text
-your-project/
-└── .claude/
-    └── skills/
-        └── game-asset-modeling/
-            └── SKILL.md
-```
-
-Claude Code should then be able to use the skill when you ask it to model a game asset, create a Blender model from a picture, or review a model against a reference.
-
-## Requirements
-
-- Claude Code
-- Blender 4.x (newer versions may work)
-- A way for Claude Code to control Blender, such as a compatible Blender MCP server/bridge
-- Godot 4.x for the target-engine import check (optional)
-
-The skill can also create Blender Python scripts for you to run manually if no live Blender bridge is connected. It must not pretend it can control Blender when no connection is available.
-
-## Reference-image review loop
-
-1. Inspect the uploaded image and extract visible shape, proportions, silhouette, materials, colours, and distinctive details.
-2. Build a first pass in Blender.
-3. Capture front, side, rear (when useful), three-quarter, and close-up views using repeatable framing.
-4. Compare the screenshots with the reference and list the largest visible mismatches.
-5. Correct the highest-impact mismatches first.
-6. Capture the same views again and repeat until the user approves or the remaining differences are clearly reported.
-
-The skill does not require local image-to-3D generation. Modelling is performed in Blender, so it avoids requiring a high-VRAM image-to-3D model.
-
-## Output conventions
-
-Unless the user specifies otherwise, create a clean asset folder containing:
-- `blend/` — editable Blender source
-- `exports/` — final GLB/glTF
-- `textures/` — external textures, if any
-- `renders/review/` — review screenshots
-- `README.md` — asset notes, scale, materials, and known limitations
-
-See [the skill](.claude/skills/game-asset-modeling/SKILL.md) for the full workflow.
-
-## Codex and local API models
-
-The skill is editor/agent agnostic: it can be used by Codex and other coding agents that load skill folders. It does not depend on Claude Code or a specific model provider. When using a smaller model through a local API gateway such as FreeLLMAPI, follow the short-step workflow in the skill instead of asking the model to generate a complete asset in one pass.
-
-For Codex, copy the skill folder into your user-level skills directory:
+Run these commands from a terminal. They use a temporary clone so an existing working checkout stays untouched. The copy updates matching installed skill files.
 
 ```bash
-mkdir -p ~/.codex/skills
-cp -r .claude/skills/game-asset-modeling ~/.codex/skills/
+src=$(mktemp -d) &&
+git clone --depth 1 https://github.com/Ratkinator/Game-asset-modeling.git "$src/repo" &&
+mkdir -p ~/.agents/skills/game-asset-modeling &&
+cp -R "$src/repo/.agents/skills/game-asset-modeling/." ~/.agents/skills/game-asset-modeling/
 ```
 
-Then start a new Codex session and ask it to use the game-asset-modeling skill.
+For Claude Code use ~/.claude/skills as the destination instead. Both repo copies have identical contents. Keep only one installed copy per agent. Restart the app, connect Blender MCP and select your model in your client. Roblox Studio MCP is optional for placement checks.
+
+## Try it
+
+> Use $game-asset-modeling to build a weathered forest lookout from scratch in Blender. Separate the roof, braces, ladder and platform. Check front and side screenshots, refine the silhouette and export a single multipart Roblox FBX.
+
+Attach reference views for a specific design. Ask for GLB for Godot. The static exporter skips animation. Studio import depends on the connected tools and may require a manual import.
+
+## Test
+
+From the repository root with Blender on PATH, run
+
+```bash
+blender -b -noaudio -t 1 --factory-startup --python-exit-code 1 --python .agents/skills/game-asset-modeling/scripts/smoke.py
+```
+
+The test builds two temporary meshes, checks topology and selection restoration, then round-trips FBX and GLB in Blender. It does not open your project or test an engine importer. The examples directory contains historical examples only. The skill never loads those files.
